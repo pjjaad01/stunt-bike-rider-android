@@ -124,6 +124,7 @@
       left: 3%;
       bottom: 14%;
       width: 34%;
+      transform: scaleX(-1);
       filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.75));
     }
     .splash-pyro {
@@ -768,8 +769,8 @@
       <img class="splash-cessna pixel-art" src="./sprites/obj_cessna.png" alt="Cessna 172" />
       <img class="splash-bikes pixel-art" src="./sprites/obj_bikes.png" alt="Parked FMX Bikes" />
 
-      <!-- Foreground launch ramp, animated 4-frame pyro flame, hero FMX rider & vehicles -->
-      <img class="splash-ramp pixel-art" src="./sprites/ramp_takeoff.png" alt="Takeoff Ramp" />
+      <!-- Foreground launch ramp (mirrored wooden shock ramp), animated 4-frame pyro flame, hero FMX rider & vehicles -->
+      <img class="splash-ramp pixel-art" src="./sprites/ramp_landing.png" alt="Takeoff Ramp" />
       <img class="splash-pyro pixel-art" id="splashPyroImg" src="./sprites/fx_pyro_4.png" alt="Pyro Flame" />
       <img class="splash-rider-hero pixel-art" src="./sprites/rider_idle.png" alt="Daredevil Stuntman" />
       <img class="splash-bus pixel-art" src="./sprites/obj_bus.png" alt="Double-Decker Bus" />
@@ -1138,6 +1139,27 @@
       } catch (e) {}
     }
 
+    function sfxPyroBurst(delaySec = 0) {
+      if (muted) return;
+      try {
+        const ctx = getAudio();
+        const t = ctx.currentTime + delaySec;
+        const noise = ctx.createBufferSource();
+        noise.buffer = createNoiseBuffer(ctx, 0.28);
+        const filt = ctx.createBiquadFilter();
+        filt.type = "bandpass";
+        filt.frequency.setValueAtTime(520, t);
+        filt.frequency.exponentialRampToValueAtTime(180, t + 0.25);
+        filt.Q.setValueAtTime(1.4, t);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+        noise.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+        noise.start(t);
+      } catch (e) {}
+    }
+
     // ================= GAME STATE =================
     let numPlayers = 1;
     let players = [];
@@ -1172,6 +1194,9 @@
       trickTimer: 0
     };
     let particles = [];
+    let pyroJets = []; // [{ xM, yM, triggerAt, triggered, age }]
+    let takeoffPyroFired = false;
+    let landingPyroFired = false;
     let camX = 0;
     let camY = 0;
     let worldClock = 0;
@@ -1310,6 +1335,9 @@
       manualPanX = null;
       camY = 0;
       particles = [];
+      pyroJets = [];
+      takeoffPyroFired = false;
+      landingPyroFired = false;
       stopEngineSound();
 
       bike = {
@@ -1423,6 +1451,9 @@
       camX = 0;
       camY = 0;
       particles = [];
+      pyroJets = [];
+      takeoffPyroFired = false;
+      landingPyroFired = false;
       crowdMood = "idle";
       bike.x = 5;
       bike.y = PLAT_HEIGHT_M;
@@ -1481,6 +1512,19 @@
       dragStartX = null;
     });
 
+    function triggerSequentialPyro(cannons, stepDelay = 0.095) {
+      cannons.forEach((c, idx) => {
+        pyroJets.push({
+          xM: c.xM,
+          yM: c.yM,
+          delay: idx * stepDelay,
+          age: -idx * stepDelay,
+          soundPlayed: false,
+          duration: 0.95
+        });
+      });
+    }
+
     function spawnSparks(wx, wy, count, color) {
       for (let i = 0; i < count; i++) {
         particles.push({
@@ -1527,6 +1571,19 @@
           const t = (bike.x - UP_RAMP_START) / (UP_RAMP_END - UP_RAMP_START);
           bike.y = UP_RAMP_H * t;
           bike.angle = -LAUNCH_ANGLE;
+          // Fire 5 pyrotechnic flame cannons sequentially one-by-one as the bike hits the take-off ramp!
+          if (!takeoffPyroFired) {
+            takeoffPyroFired = true;
+            const rampCannons = [];
+            for (let i = 0; i < 5; i++) {
+              const frac = (i + 0.5) / 5;
+              rampCannons.push({
+                xM: UP_RAMP_START + frac * (UP_RAMP_END - UP_RAMP_START) + 0.6,
+                yM: UP_RAMP_H * frac
+              });
+            }
+            triggerSequentialPyro(rampCannons, 0.09);
+          }
         } else {
           // LAUNCH OFF THE LIP!
           bike.x = UP_RAMP_END;
@@ -1588,6 +1645,18 @@
             crowdMood = "cheer";
             moodTimer = 3.0;
             spawnSparks(bike.x, bike.y, 18, "#4ade80");
+            if (!landingPyroFired) {
+              landingPyroFired = true;
+              const winCannons = [];
+              for (let i = 0; i < 4; i++) {
+                const frac = i / 3;
+                winCannons.push({
+                  xM: landStart + frac * p.rampM,
+                  yM: LAND_RAMP_H * (1 - frac)
+                });
+              }
+              triggerSequentialPyro(winCannons, 0.1);
+            }
             sfxCrowdCheerAndVictory();
             return;
           }
@@ -1792,6 +1861,22 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
+    function drawSpriteRect(name, x, y, w, h, flipX = false) {
+      const im = SPRITES[name];
+      if (!spriteReady(name)) return false;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      if (flipX) {
+        ctx.translate(x + w, y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(im, 0, 0, w, h);
+      } else {
+        ctx.drawImage(im, x, y, w, h);
+      }
+      ctx.restore();
+      return true;
+    }
+
     function drawSpriteBottomAligned(name, x, bottomY, widthPx, fallbackHeightPx) {
       const im = SPRITES[name];
       if (!spriteReady(name)) return false;
@@ -1990,39 +2075,39 @@
         ctx.fillText(m + "m", mx, groundY + 20);
       }
 
-      // Starting Platform & Down-Ramp
+      // Starting Platform & Down-Ramp (matches wooden shock ramp sprite!)
       const platTopY = groundY - PLAT_HEIGHT_M * pxM;
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(0, platTopY, START_PLAT_END * pxM, PLAT_HEIGHT_M * pxM);
       ctx.fillStyle = "#eab308";
       ctx.fillRect(0, platTopY, START_PLAT_END * pxM, 4);
-      drawTrussRampWorld(START_PLAT_END * pxM, platTopY, DOWN_RAMP_END * pxM, groundY, groundY, "#eab308");
+      const startRampW = (DOWN_RAMP_END - START_PLAT_END) * pxM;
+      const startRampH = (PLAT_HEIGHT_M + 1.4) * pxM;
+      if (!drawSpriteRect("ramp_landing", START_PLAT_END * pxM, groundY - startRampH + 2, startRampW, startRampH, false)) {
+        drawTrussRampWorld(START_PLAT_END * pxM, platTopY, DOWN_RAMP_END * pxM, groundY, groundY, "#eab308");
+      }
 
-      // Take-Off Up-Ramp (16-bit sprite with checkered flags + 4-frame animated pyro jets!)
+      // Take-Off Up-Ramp (mirrored wooden shock ramp sloping UP left -> right!)
       const upLipX = UP_RAMP_END * pxM;
       const upLipY = groundY - UP_RAMP_H * pxM;
-      if (spriteReady("ramp_takeoff")) {
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        // Extend slightly higher for checkered flags above the launch deck
-        const rampW = (UP_RAMP_END - UP_RAMP_START + 2.5) * pxM;
-        const rampH = (UP_RAMP_H + 2.2) * pxM;
-        ctx.drawImage(SPRITES["ramp_takeoff"], (UP_RAMP_START - 2.0) * pxM, groundY - rampH + 2, rampW, rampH);
-        ctx.restore();
-      } else {
+      const upRampW = (UP_RAMP_END - UP_RAMP_START + 1.5) * pxM;
+      const upRampH = (UP_RAMP_H + 1.4) * pxM;
+      if (!drawSpriteRect("ramp_landing", (UP_RAMP_START - 1.5) * pxM, groundY - upRampH + 2, upRampW, upRampH, true)) {
         drawTrussRampWorld(UP_RAMP_START * pxM, groundY, upLipX, upLipY, groundY, "#ef4444");
       }
 
-      // 4-Frame Animated Pyrotechnic Flame Jets flanking the launch lip
-      const pyroFrame = "fx_pyro_" + ((Math.floor(worldClock * 10) % 4) + 1);
-      if (spriteReady(pyroFrame)) {
-        const activeBoost = phase === "running" && bike.x > UP_RAMP_START && bike.x < UP_RAMP_END + 25;
-        const pw = (activeBoost ? 3.2 : 2.0) * pxM;
-        const ph = pw * (SPRITES[pyroFrame].naturalHeight / SPRITES[pyroFrame].naturalWidth);
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(SPRITES[pyroFrame], upLipX - pw * 0.35, upLipY - ph + 4, pw, ph);
-        ctx.restore();
+      // Idle pilot nozzles along the take-off ramp so cannons are visible before firing
+      for (let i = 0; i < 5; i++) {
+        const frac = (i + 0.5) / 5;
+        const cx = (UP_RAMP_START + frac * (UP_RAMP_END - UP_RAMP_START) + 0.6) * pxM;
+        const cy = groundY - (UP_RAMP_H * frac) * pxM;
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(cx - 4, cy - 3, 8, 5);
+        if (!takeoffPyroFired && spriteReady("fx_pyro_1")) {
+          const pw = 1.25 * pxM;
+          const ph = pw * (SPRITES["fx_pyro_1"].naturalHeight / SPRITES["fx_pyro_1"].naturalWidth);
+          drawSpriteRect("fx_pyro_1", cx - pw * 0.5, cy - ph + 2, pw, ph, false);
+        }
       }
 
       // Placed Vehicles in the Jump Gap
@@ -2035,17 +2120,33 @@
         else drawParkedBikeWorld(ox, groundY, pxM, idx);
       });
 
-      // Adjustable Landing Ramp (16-bit shock-absorbing ramp sprite!)
-      if (spriteReady("ramp_landing")) {
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        const lw = p.rampM * pxM;
-        const lh = (LAND_RAMP_H + 1.6) * pxM;
-        ctx.drawImage(SPRITES["ramp_landing"], landStart * pxM, groundY - lh + 2, lw, lh);
-        ctx.restore();
-      } else {
+      // Adjustable Landing Ramp (mirrored Checkered-Flag ramp sloping DOWN left -> right!)
+      const lw = (p.rampM + 1.5) * pxM;
+      const lh = (LAND_RAMP_H + 2.4) * pxM;
+      if (!drawSpriteRect("ramp_takeoff", (landStart - 0.5) * pxM, groundY - lh + 2, lw, lh, true)) {
         drawTrussRampWorld(landStart * pxM, groundY - LAND_RAMP_H * pxM, landEnd * pxM, groundY, groundY, "#22c55e");
       }
+
+      // Sequential Firing 16-bit Pyrotechnic Flame Jets!
+      pyroJets.forEach(jet => {
+        if (jet.age < 0 || jet.age > jet.duration) return;
+        const u = jet.age / jet.duration;
+        let frameIdx = 1;
+        if (u < 0.14) frameIdx = 1;
+        else if (u < 0.28) frameIdx = 2;
+        else if (u < 0.45) frameIdx = 3;
+        else if (u < 0.72) frameIdx = 4;
+        else if (u < 0.86) frameIdx = 3;
+        else frameIdx = 2;
+        const fName = "fx_pyro_" + frameIdx;
+        if (spriteReady(fName)) {
+          const im = SPRITES[fName];
+          const scaleBoost = frameIdx === 4 ? 3.8 : frameIdx === 3 ? 3.1 : 2.3;
+          const pw = scaleBoost * pxM;
+          const ph = pw * (im.naturalHeight / im.naturalWidth);
+          drawSpriteRect(fName, jet.xM * pxM - pw * 0.5, groundY - jet.yM * pxM - ph + 4, pw, ph, false);
+        }
+      });
 
       // Landing ramp meter label
       ctx.fillStyle = "#4ade80";
@@ -2085,6 +2186,20 @@
 
       if (phase === "running") {
         stepPhysics(dt);
+      }
+
+      // Update sequential pyrotechnic flame jets
+      for (let i = pyroJets.length - 1; i >= 0; i--) {
+        const jet = pyroJets[i];
+        jet.age += dt;
+        if (jet.age >= 0 && !jet.soundPlayed) {
+          jet.soundPlayed = true;
+          sfxPyroBurst(0);
+          spawnSparks(jet.xM, jet.yM + 1.5, 6, "#fde047");
+        }
+        if (jet.age > jet.duration) {
+          pyroJets.splice(i, 1);
+        }
       }
 
       // Update particles
