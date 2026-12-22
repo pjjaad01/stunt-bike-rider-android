@@ -46,46 +46,134 @@
     }
     .splash-hero {
       position: absolute;
-      left: 3%;
-      bottom: 8%;
-      width: 56%;
-      max-width: 440px;
-      height: 64%;
+      left: 0;
+      right: 280px;
+      top: 0;
+      bottom: 0;
       pointer-events: none;
+      overflow: hidden;
+    }
+    .splash-flood-l {
+      position: absolute;
+      left: 2%;
+      top: 6%;
+      width: 34%;
+      opacity: 0.72;
+      mix-blend-mode: screen;
+    }
+    .splash-flood-r {
+      position: absolute;
+      right: 2%;
+      top: 6%;
+      width: 34%;
+      opacity: 0.72;
+      mix-blend-mode: screen;
+    }
+    .splash-flashes {
+      position: absolute;
+      left: 16%;
+      top: 34%;
+      width: 68%;
+      opacity: 0.7;
+      mix-blend-mode: screen;
+      animation: flashTwinkle 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes flashTwinkle {
+      0%   { opacity: 0.35; transform: scale(0.98); }
+      100% { opacity: 0.9; transform: scale(1.03); }
+    }
+    .splash-title-box {
+      position: absolute;
+      left: 16px;
+      top: 12px;
+      background: rgba(9, 13, 22, 0.9);
+      border: 3px solid #ef4444;
+      border-radius: 10px;
+      padding: 6px 14px 5px;
+      box-shadow: 0 5px 0 #450a0a, 0 8px 20px rgba(0, 0, 0, 0.75);
+      transform: skewX(-6deg);
+    }
+    .splash-title-main {
+      font-family: Impact, 'Arial Black', sans-serif;
+      font-size: clamp(24px, 4.4vw, 38px);
+      font-style: italic;
+      letter-spacing: 2.5px;
+      color: #f8fafc;
+      text-shadow: 0 3px 0 #7f1d1d, 0 0 12px rgba(249, 115, 22, 0.6);
+      line-height: 1.05;
+    }
+    .splash-title-sub {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2.6px;
+      color: #fde047;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .splash-arena-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24%;
+      background: linear-gradient(180deg, #1f2937 0%, #111827 25%, #090d16 100%);
+      border-top: 4px solid #ef4444;
     }
     .splash-ramp {
       position: absolute;
-      left: 4%;
-      bottom: 4%;
-      width: 54%;
-      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.7));
-    }
-    .splash-rider {
-      position: absolute;
-      left: 24%;
-      bottom: 34%;
-      width: 38%;
-      filter: drop-shadow(0 8px 14px rgba(0,0,0,0.75));
-      animation: splashHover 0.9s ease-in-out infinite alternate;
-    }
-    @keyframes splashHover {
-      0% { transform: translateY(0px) rotate(-6deg); }
-      100% { transform: translateY(-7px) rotate(-10deg); }
+      left: 3%;
+      bottom: 14%;
+      width: 34%;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.75));
     }
     .splash-pyro {
       position: absolute;
-      left: 50%;
+      left: 33%;
       bottom: 32%;
-      width: 12%;
-      animation: pyroFlick 0.18s ease-in-out infinite alternate;
+      width: 8%;
+      filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.8));
+    }
+    .splash-rider-hero {
+      position: absolute;
+      left: 8%;
+      bottom: 24%;
+      width: 27%;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.8));
+      animation: splashRev 0.24s ease-in-out infinite alternate;
+    }
+    @keyframes splashRev {
+      0%   { transform: translateY(0px) rotate(-14deg); }
+      100% { transform: translateY(-2.5px) rotate(-16deg); }
     }
     .splash-bus {
       position: absolute;
-      left: 56%;
-      bottom: 5%;
-      width: 40%;
-      opacity: 0.92;
-      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.7));
+      left: 41%;
+      bottom: 14%;
+      width: 28%;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.7));
+    }
+    .splash-car {
+      position: absolute;
+      left: 69%;
+      bottom: 14%;
+      width: 21%;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.7));
+    }
+    .splash-cessna {
+      position: absolute;
+      left: 44%;
+      bottom: 43%;
+      width: 34%;
+      opacity: 0.94;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+    }
+    .splash-bikes {
+      position: absolute;
+      left: 78%;
+      bottom: 36%;
+      width: 19%;
+      opacity: 0.9;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
     }
     .trick-banner {
       position: absolute;
@@ -660,53 +748,37 @@
   <div class="screen active" id="screenSplash">
     <svg class="splash-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <rect width="640" height="360" fill="#070b14"/>
-      <rect y="90" width="640" height="125" fill="#101b30"/>
-      <ellipse cx="320" cy="245" rx="340" ry="85" fill="#991b1b" opacity="0.28"/>
-      <ellipse cx="320" cy="255" rx="220" ry="52" fill="#f97316" opacity="0.22"/>
-      <path d="M0,78 Q320,38 640,78" fill="none" stroke="#1e293b" stroke-width="10"/>
-      <path d="M0,90 Q320,50 640,90" fill="none" stroke="#0f172a" stroke-width="5"/>
-      <g class="beam-l" opacity="0.16"><polygon points="92,44 -10,360 225,360" fill="#bae6fd"/></g>
-      <g class="beam-r" opacity="0.16"><polygon points="548,44 415,360 650,360" fill="#bae6fd"/></g>
-      <g fill="#1e293b" stroke="#020617" stroke-width="2">
-        <polygon points="82,195 90,46 96,46 106,195"/><rect x="66" y="34" width="52" height="18" rx="2"/>
-        <polygon points="534,195 544,46 550,46 558,195"/><rect x="522" y="34" width="52" height="18" rx="2"/>
-      </g>
-      <g fill="#f0f9ff">
-        <rect x="71" y="38" width="9" height="10" rx="1"/><rect x="83" y="38" width="9" height="10" rx="1"/><rect x="95" y="38" width="9" height="10" rx="1"/><rect x="107" y="38" width="7" height="10" rx="1"/>
-        <rect x="527" y="38" width="9" height="10" rx="1"/><rect x="539" y="38" width="9" height="10" rx="1"/><rect x="551" y="38" width="9" height="10" rx="1"/><rect x="563" y="38" width="7" height="10" rx="1"/>
-      </g>
-      <path d="M0,175 Q320,152 640,175 L640,275 L0,275 Z" fill="#0f172a"/>
-      <path d="M0,196 Q320,178 640,196 L640,275 L0,275 Z" fill="#172236"/>
-      <path d="M0,220 Q320,206 640,220 L640,275 L0,275 Z" fill="#1e293b"/>
-      <g fill="#fef08a" opacity="0.8">
-        <circle cx="54" cy="204" r="2"/><circle cx="138" cy="212" r="2.2"/><circle cx="192" cy="198" r="1.8"/>
-        <circle cx="468" cy="202" r="2.2"/><circle cx="524" cy="214" r="2"/><circle cx="592" cy="196" r="2.4"/>
-      </g>
-      <g class="pyro-l">
-        <path d="M114,270 Q118,215 126,188 Q134,218 138,270 Z" fill="#ea580c" opacity="0.85"/>
-        <path d="M120,270 Q124,230 126,210 Q130,232 132,270 Z" fill="#fef08a"/>
-      </g>
-      <g class="pyro-r">
-        <path d="M502,270 Q506,218 514,192 Q522,220 526,270 Z" fill="#ea580c" opacity="0.85"/>
-        <path d="M508,270 Q512,232 514,214 Q518,234 520,270 Z" fill="#fef08a"/>
-      </g>
-      <rect y="256" width="640" height="104" fill="#111827"/>
-      <rect y="252" width="640" height="8" fill="#0f172a"/>
-      <rect y="254" width="640" height="3" fill="#ef4444"/>
-
-      <g transform="translate(320, 44)">
-        <polygon points="-210,-26 218,-26 202,24 -226,24" fill="#090d16" fill-opacity="0.92" stroke="#ef4444" stroke-width="3"/>
-        <text x="0" y="6" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="34" font-style="italic" fill="#f8fafc" letter-spacing="3">STUNT BIKE RIDER</text>
-        <text x="0" y="19" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="10" font-weight="800" fill="#eab308" letter-spacing="3.5">16-BIT FMX STADIUM ARENA • 1-4 PLAYERS</text>
-      </g>
+      <rect y="85" width="640" height="135" fill="#101b30"/>
+      <ellipse cx="260" cy="255" rx="340" ry="88" fill="#991b1b" opacity="0.28"/>
+      <ellipse cx="240" cy="265" rx="220" ry="52" fill="#f97316" opacity="0.22"/>
+      <path d="M0,76 Q320,38 640,76" fill="none" stroke="#1e293b" stroke-width="10"/>
+      <path d="M0,175 Q320,152 640,175 L640,285 L0,285 Z" fill="#0f172a"/>
+      <path d="M0,198 Q320,180 640,198 L640,285 L0,285 Z" fill="#172236"/>
+      <path d="M0,222 Q320,208 640,222 L640,285 L0,285 Z" fill="#1e293b"/>
     </svg>
 
-    <!-- 16-bit Sprite Hero Composition on Splash -->
+    <!-- 16-bit Sprite Hero Start Screen Showcase -->
     <div class="splash-hero">
+      <img class="splash-flood-l pixel-art" src="./sprites/fx_floodlight.png" alt="Stadium Floodlights" />
+      <img class="splash-flood-r pixel-art" src="./sprites/fx_floodlight.png" alt="Stadium Floodlights" />
+      <img class="splash-flashes pixel-art" src="./sprites/fx_flashes.png" alt="Crowd Flashes" />
+      <div class="splash-arena-floor"></div>
+
+      <!-- Back row of 16-bit vehicles -->
+      <img class="splash-cessna pixel-art" src="./sprites/obj_cessna.png" alt="Cessna 172" />
+      <img class="splash-bikes pixel-art" src="./sprites/obj_bikes.png" alt="Parked FMX Bikes" />
+
+      <!-- Foreground launch ramp, animated 4-frame pyro flame, hero FMX rider & vehicles -->
       <img class="splash-ramp pixel-art" src="./sprites/ramp_takeoff.png" alt="Takeoff Ramp" />
-      <img class="splash-pyro pixel-art" src="./sprites/fx_pyro_4.png" alt="Pyro Flame" />
-      <img class="splash-rider pixel-art" src="./sprites/rider_takeoff.png" alt="Stunt Bike Rider" />
+      <img class="splash-pyro pixel-art" id="splashPyroImg" src="./sprites/fx_pyro_4.png" alt="Pyro Flame" />
+      <img class="splash-rider-hero pixel-art" src="./sprites/rider_idle.png" alt="Daredevil Stuntman" />
       <img class="splash-bus pixel-art" src="./sprites/obj_bus.png" alt="Double-Decker Bus" />
+      <img class="splash-car pixel-art" src="./sprites/obj_car.png" alt="GT Muscle Car" />
+
+      <div class="splash-title-box">
+        <div class="splash-title-main">STUNT BIKE RIDER</div>
+        <div class="splash-title-sub">16-BIT FMX STADIUM • 1–4 PLAYERS</div>
+      </div>
     </div>
 
     <div class="splash-panel">
@@ -2027,6 +2099,12 @@
 
       if (phase !== "splash") {
         renderArena();
+      } else {
+        const spPyro = $("splashPyroImg");
+        if (spPyro) {
+          const pf = `./sprites/fx_pyro_${(Math.floor(worldClock * 9) % 4) + 1}.png`;
+          if (spPyro.getAttribute("src") !== pf) spPyro.setAttribute("src", pf);
+        }
       }
       requestAnimationFrame(loop);
     }
