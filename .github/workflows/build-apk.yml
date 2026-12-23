@@ -30,11 +30,11 @@ jobs:
       - name: Prepare APK file
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Stunt-Bike-Rider.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Stunt-Bike-Rider-v1.3.apk
 
-      - name: Upload Stunt-Bike-Rider.apk
+      - name: Upload Stunt-Bike-Rider-v1.3.apk
         uses: actions/upload-artifact@v4
         with:
-          name: Stunt-Bike-Rider-APK
-          path: dist/Stunt-Bike-Rider.apk
+          name: Stunt-Bike-Rider-v1.3-APK
+          path: dist/Stunt-Bike-Rider-v1.3.apk
           retention-days: 90

@@ -179,18 +179,23 @@
     .trick-banner {
       position: absolute;
       left: 50%;
-      top: 52px;
+      bottom: 50px;
       transform: translateX(-50%);
       font-family: Impact, 'Arial Black', sans-serif;
-      font-size: 22px;
+      font-size: 16px;
       font-style: italic;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.2px;
       color: #fde047;
-      text-shadow: 0 3px 0 #7f1d1d, 0 0 14px rgba(249, 115, 22, 0.9);
+      background: rgba(9, 13, 22, 0.78);
+      border: 1.5px solid #f97316;
+      border-radius: 999px;
+      padding: 2px 12px;
+      text-shadow: 0 2px 0 #7f1d1d;
       pointer-events: none;
       z-index: 20;
       opacity: 0;
-      transition: opacity 0.15s;
+      transition: opacity 0.14s;
+      white-space: nowrap;
     }
     .trick-banner.show {
       opacity: 1;
@@ -198,22 +203,37 @@
     .tap-trick-hint {
       position: absolute;
       left: 50%;
-      top: 84px;
+      bottom: 50px;
       transform: translateX(-50%);
       font-size: 11px;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       color: #38bdf8;
-      background: rgba(9, 13, 22, 0.78);
+      background: rgba(9, 13, 22, 0.8);
       border: 1.5px solid #38bdf8;
       border-radius: 999px;
-      padding: 3px 12px;
+      padding: 2px 12px;
       pointer-events: none;
       z-index: 15;
       display: none;
+      white-space: nowrap;
     }
     .tap-trick-hint.show {
       display: block;
+    }
+    .version-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      background: rgba(9, 13, 22, 0.75);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 2px 7px;
+      pointer-events: none;
     }
     .nitro-jet {
       transform-origin: 205px 258px;
@@ -507,23 +527,39 @@
 
     .dock-row-bot {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.1fr auto;
-      gap: 8px;
-      align-items: center;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .sliders-line-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 5px;
+    }
+    .sliders-line-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
     }
     .slider-box {
       background: #0f172a;
       border: 1px solid #334155;
-      border-radius: 7px;
-      padding: 3px 7px 4px;
+      border-radius: 6px;
+      padding: 2px 6px 3px;
     }
     .slider-head {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       color: #94a3b8;
-      margin-bottom: 1px;
+      margin-bottom: 0;
     }
     .slider-head b {
       color: #38bdf8;
@@ -534,29 +570,36 @@
     .slider-box.ramp-box .slider-head b {
       color: #4ade80;
     }
+    .slider-box.angle-box .slider-head b {
+      color: #fde047;
+    }
     .slider-box input[type="range"] {
       width: 100%;
       margin: 0;
-      height: 16px;
+      height: 14px;
       accent-color: #38bdf8;
       cursor: pointer;
     }
     .slider-box.speed-box input[type="range"] { accent-color: #f97316; }
     .slider-box.ramp-box input[type="range"] { accent-color: #22c55e; }
+    .slider-box.angle-box input[type="range"] { accent-color: #eab308; }
 
     .btn-launch {
       background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       border: 2px solid #fde047;
       border-radius: 9px;
-      padding: 10px 16px;
+      padding: 8px 14px;
       color: #fff;
       font-family: Impact, 'Arial Black', sans-serif;
-      font-size: 17px;
+      font-size: 18px;
       font-style: italic;
       letter-spacing: 1px;
       cursor: pointer;
       box-shadow: 0 3px 0 #450a0a;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-launch:active {
       transform: translateY(2px);
@@ -780,6 +823,7 @@
         <div class="splash-title-main">STUNT BIKE RIDER</div>
         <div class="splash-title-sub">16-BIT FMX STADIUM • 1–4 PLAYERS</div>
       </div>
+      <div class="version-badge">v1.3</div>
     </div>
 
     <div class="splash-panel">
@@ -848,17 +892,31 @@
       </div>
 
       <div class="dock-row-bot">
-        <div class="slider-box">
-          <div class="slider-head"><span>GAP BETWEEN RAMPS</span><b id="valGap">26m</b></div>
-          <input type="range" id="sliderGap" min="12" max="88" step="1" value="26" />
-        </div>
-        <div class="slider-box ramp-box">
-          <div class="slider-head"><span>LANDING RAMP</span><b id="valRamp">14m</b></div>
-          <input type="range" id="sliderRamp" min="8" max="22" step="1" value="14" />
-        </div>
-        <div class="slider-box speed-box">
-          <div class="slider-head"><span>TOP SPEED TARGET</span><b id="valSpeed">100 km/h</b></div>
-          <input type="range" id="sliderSpeed" min="55" max="190" step="1" value="100" />
+        <div class="sliders-stack">
+          <div class="sliders-line-3">
+            <div class="slider-box">
+              <div class="slider-head"><span>GAP</span><b id="valGap">26m</b></div>
+              <input type="range" id="sliderGap" min="12" max="120" step="1" value="26" />
+            </div>
+            <div class="slider-box ramp-box">
+              <div class="slider-head"><span>LAND RAMP</span><b id="valRamp">14m</b></div>
+              <input type="range" id="sliderRamp" min="8" max="22" step="1" value="14" />
+            </div>
+            <div class="slider-box speed-box">
+              <div class="slider-head"><span>TOP SPEED</span><b id="valSpeed">100 km/h</b></div>
+              <input type="range" id="sliderSpeed" min="55" max="220" step="1" value="100" />
+            </div>
+          </div>
+          <div class="sliders-line-2">
+            <div class="slider-box angle-box">
+              <div class="slider-head"><span>TAKE-OFF ANGLE</span><b id="valTakeoffDeg">28°</b></div>
+              <input type="range" id="sliderTakeoffDeg" min="15" max="45" step="1" value="28" />
+            </div>
+            <div class="slider-box angle-box">
+              <div class="slider-head"><span>LANDING ANGLE</span><b id="valLandingDeg">22°</b></div>
+              <input type="range" id="sliderLandingDeg" min="15" max="45" step="1" value="22" />
+            </div>
+          </div>
         </div>
         <button class="btn-launch" id="btnLaunch">🔥 LAUNCH!</button>
       </div>
@@ -955,10 +1013,22 @@
     const PLAT_HEIGHT_M = 5.4;
     const UP_RAMP_START = 54;
     const UP_RAMP_END = 64;
-    const UP_RAMP_H = 5.0;
-    const LAND_RAMP_H = 4.6;
     const GRAVITY_M = 18.0;
-    const LAUNCH_ANGLE = (30 * Math.PI) / 180;
+
+    function getTakeoffRad(p) {
+      return ((p ? p.takeoffDeg : 28) * Math.PI) / 180;
+    }
+    function getLandingRad(p) {
+      return ((p ? p.landingDeg : 22) * Math.PI) / 180;
+    }
+    function getTakeoffHeight(p) {
+      const h = (UP_RAMP_END - UP_RAMP_START) * Math.tan(getTakeoffRad(p));
+      return Math.max(2.4, Math.min(10.0, h));
+    }
+    function getLandingHeight(p) {
+      const h = (p ? p.rampM : 14) * Math.tan(getLandingRad(p)) * 0.85;
+      return Math.max(2.2, Math.min(10.0, h));
+    }
 
     // ================= AUDIO ENGINE (SYNTHESIZED 100% OFFLINE) =================
     let muted = false;
@@ -1191,7 +1261,9 @@
       trickIdx: 0,
       trickCount: 0,
       trickBonus: 0,
-      trickTimer: 0
+      trickTimer: 0,
+      hintTimer: 0,
+      smoothAngleBonus: 0
     };
     let particles = [];
     let pyroJets = []; // [{ xM, yM, triggerAt, triggered, age }]
@@ -1281,6 +1353,8 @@
           lineup: ["bus", "car"],
           gapM: 22,
           rampM: 14,
+          takeoffDeg: 28,
+          landingDeg: 22,
           speedKmh: 92
         });
       }
@@ -1301,9 +1375,10 @@
       if (p.gapM < minGap) p.gapM = minGap;
       const maxGap = Math.max(120, Math.ceil((p.gapM + 60) / 10) * 10);
 
-      // Ensure top-speed slider always reaches well above the sweet-spot speed for huge jumps
-      const approxSweetKmh = Math.sqrt(Math.max(12, p.gapM + p.rampM * 0.4) * GRAVITY_M / 0.866) / 0.255;
-      const maxSpeed = Math.max(220, Math.ceil((approxSweetKmh * 1.38) / 10) * 10);
+      // Ensure top-speed slider always reaches well above the sweet-spot speed for any gap & take-off angle
+      const sin2 = Math.max(0.45, Math.sin(2 * getTakeoffRad(p)));
+      const approxSweetKmh = Math.sqrt(Math.max(12, p.gapM + p.rampM * 0.4) * GRAVITY_M / sin2) / 0.255;
+      const maxSpeed = Math.max(220, Math.ceil((approxSweetKmh * 1.42) / 10) * 10);
       if (p.speedKmh > maxSpeed) p.speedKmh = maxSpeed;
 
       $("hudPlayerName").textContent = p.name;
@@ -1316,10 +1391,14 @@
       $("sliderRamp").value = String(p.rampM);
       $("sliderSpeed").max = String(maxSpeed);
       $("sliderSpeed").value = String(p.speedKmh);
+      $("sliderTakeoffDeg").value = String(p.takeoffDeg);
+      $("sliderLandingDeg").value = String(p.landingDeg);
 
       $("valGap").textContent = `${p.gapM}m`;
       $("valRamp").textContent = `${p.rampM}m`;
       $("valSpeed").textContent = `${p.speedKmh} km/h`;
+      $("valTakeoffDeg").textContent = `${p.takeoffDeg}°`;
+      $("valLandingDeg").textContent = `${p.landingDeg}°`;
 
       $("hudGap").textContent = `${p.gapM}m`;
       $("hudRamp").textContent = `${p.rampM}m`;
@@ -1357,7 +1436,9 @@
         trickIdx: 0,
         trickCount: 0,
         trickBonus: 0,
-        trickTimer: 0
+        trickTimer: 0,
+        hintTimer: 0,
+        smoothAngleBonus: 0
       };
       $("trickBanner").classList.remove("show");
       $("tapTrickHint").classList.remove("show");
@@ -1417,6 +1498,14 @@
       curPlayer().speedKmh = parseInt(e.target.value, 10);
       syncSetupUI();
     });
+    $("sliderTakeoffDeg").addEventListener("input", e => {
+      curPlayer().takeoffDeg = parseInt(e.target.value, 10);
+      syncSetupUI();
+    });
+    $("sliderLandingDeg").addEventListener("input", e => {
+      curPlayer().landingDeg = parseInt(e.target.value, 10);
+      syncSetupUI();
+    });
 
     $("btnCamToggle").addEventListener("click", () => {
       manualPanX = null;
@@ -1469,6 +1558,8 @@
       bike.trickCount = 0;
       bike.trickBonus = 0;
       bike.trickTimer = 0;
+      bike.hintTimer = 0;
+      bike.smoothAngleBonus = 0;
 
       $("setupDock").classList.add("hidden");
       $("runHud").classList.add("active");
@@ -1481,6 +1572,10 @@
     // Tap mid-air for FMX tricks, OR drag horizontally during Setup to inspect long lineups!
     function throwMidAirTrick() {
       if (phase !== "running" || !bike.airborne) return;
+      // Immediately hide the tap hint so the stunt animation is 100% unobstructed!
+      $("tapTrickHint").classList.remove("show");
+      bike.hintTimer = 0;
+
       bike.trickIdx = (bike.trickIdx + 1) % AIR_TRICKS.length;
       if (bike.trickCount < 4) {
         bike.trickCount++;
@@ -1489,7 +1584,7 @@
       const tr = AIR_TRICKS[bike.trickIdx];
       $("trickBanner").textContent = `★ ${tr.label} +150 ★`;
       $("trickBanner").classList.add("show");
-      bike.trickTimer = 0.85;
+      bike.trickTimer = 0.55;
       spawnSparks(bike.x, bike.y + 1.5, 10, "#38bdf8");
       if (navigator.vibrate) navigator.vibrate(25);
     }
@@ -1546,6 +1641,10 @@
 
       const landStart = UP_RAMP_END + p.gapM;
       const landEnd = landStart + p.rampM;
+      const takeoffRad = getTakeoffRad(p);
+      const upRampH = getTakeoffHeight(p);
+      const landRampH = getLandingHeight(p);
+      const landSlopeRad = Math.atan2(landRampH, p.rampM);
       const targetV = p.speedKmh * 0.255; // calibrated arcade launch velocity (m/s)
 
       if (!bike.airborne && !bike.landedOnRamp) {
@@ -1566,11 +1665,11 @@
           bike.angle = 0.46;
         } else if (bike.x <= UP_RAMP_START) {
           bike.y = 0;
-          bike.angle = -0.08; // Slight aggressive throttle wheelie
+          bike.angle = -0.08;
         } else if (bike.x < UP_RAMP_END) {
           const t = (bike.x - UP_RAMP_START) / (UP_RAMP_END - UP_RAMP_START);
-          bike.y = UP_RAMP_H * t;
-          bike.angle = -LAUNCH_ANGLE;
+          bike.y = upRampH * t;
+          bike.angle = -takeoffRad;
           // Fire 5 pyrotechnic flame cannons sequentially one-by-one as the bike hits the take-off ramp!
           if (!takeoffPyroFired) {
             takeoffPyroFired = true;
@@ -1579,25 +1678,30 @@
               const frac = (i + 0.5) / 5;
               rampCannons.push({
                 xM: UP_RAMP_START + frac * (UP_RAMP_END - UP_RAMP_START) + 0.6,
-                yM: UP_RAMP_H * frac
+                yM: upRampH * frac
               });
             }
             triggerSequentialPyro(rampCannons, 0.09);
           }
         } else {
-          // LAUNCH OFF THE LIP!
+          // LAUNCH OFF THE LIP AT PLAYER'S CHOSEN TAKE-OFF ANGLE!
           bike.x = UP_RAMP_END;
-          bike.y = UP_RAMP_H;
+          bike.y = upRampH;
           bike.airborne = true;
           bike.speedKmh = p.speedKmh;
-          bike.vx = targetV * Math.cos(LAUNCH_ANGLE);
-          bike.vy = targetV * Math.sin(LAUNCH_ANGLE);
-          bike.angle = -LAUNCH_ANGLE;
+          bike.vx = targetV * Math.cos(takeoffRad);
+          bike.vy = targetV * Math.sin(takeoffRad);
+          bike.angle = -takeoffRad;
           $("tapTrickHint").classList.add("show");
-          spawnSparks(UP_RAMP_END, UP_RAMP_H, 16, "#f97316");
+          bike.hintTimer = 0.8;
+          spawnSparks(UP_RAMP_END, upRampH, 16, "#f97316");
         }
         updateEngineSound(bike.speedKmh, false);
       } else if (bike.airborne) {
+        if (bike.hintTimer > 0) {
+          bike.hintTimer -= dt;
+          if (bike.hintTimer <= 0) $("tapTrickHint").classList.remove("show");
+        }
         if (bike.trickTimer > 0) {
           bike.trickTimer -= dt;
           if (bike.trickTimer <= 0) $("trickBanner").classList.remove("show");
@@ -1611,7 +1715,7 @@
 
         // Smooth FMX flight pitch
         const flightSlope = Math.atan2(-bike.vy, bike.vx);
-        bike.angle = Math.max(-0.55, Math.min(0.55, flightSlope));
+        bike.angle = Math.max(-0.75, Math.min(0.75, flightSlope));
         updateEngineSound(bike.speedKmh, true);
 
         // 1) Check collision with placed vehicles in the gap
@@ -1619,27 +1723,36 @@
         for (let i = 0; i < obstacles.length; i++) {
           const ob = obstacles[i];
           if (bike.x + 1.1 > ob.x1 && bike.x - 1.1 < ob.x2 && bike.y < ob.h - 0.15) {
-            triggerCrash(`Clipped the ${ob.name}!`, `Hit at ${(bike.x - UP_RAMP_END).toFixed(1)}m — try more speed!`);
+            triggerCrash(`Clipped the ${ob.name}!`, `Hit at ${(bike.x - UP_RAMP_END).toFixed(1)}m — try more speed or steeper Take-Off Angle!`);
             return;
           }
         }
 
-        // 2) Check touchdown on the Landing Ramp
+        // 2) Check touchdown on the Landing Ramp (including Angle of Attack match!)
         if (bike.x >= landStart - 0.8 && bike.x <= landEnd + 0.5) {
           const t = Math.max(0, Math.min(1, (bike.x - landStart) / p.rampM));
-          const rampY = LAND_RAMP_H * (1 - t);
-          // Front wall hit if hitting below the top lip too steeply from the left
-          if (bike.x < landStart + 0.3 && bike.y < LAND_RAMP_H - 0.8) {
+          const rampY = landRampH * (1 - t);
+          if (bike.x < landStart + 0.3 && bike.y < landRampH - 0.8) {
             const shortBy = (landStart - bike.x).toFixed(1);
             triggerCrash("Slammed into the ramp face!", `Undershot by ${shortBy}m — add a little more speed!`);
             return;
           }
           if (bike.y <= rampY + 0.15 && bike.vy <= 0) {
+            const descentDeg = Math.abs((Math.atan2(-bike.vy, bike.vx) * 180) / Math.PI);
+            const angleDiff = Math.abs(descentDeg - p.landingDeg);
+            if (angleDiff > 24) {
+              const tip = descentDeg > p.landingDeg
+                ? `Coming down at ${Math.round(descentDeg)}° vs ${p.landingDeg}° ramp — raise Landing Angle!`
+                : `Coming down flat at ${Math.round(descentDeg)}° vs ${p.landingDeg}° ramp — lower Landing Angle!`;
+              triggerCrash("BAD LANDING ANGLE!", tip);
+              return;
+            }
+            bike.smoothAngleBonus = angleDiff <= 10 ? 150 : 0;
             bike.airborne = false;
             bike.landedOnRamp = true;
             bike.y = rampY;
             bike.landingX = bike.x;
-            bike.angle = Math.atan2(LAND_RAMP_H, p.rampM);
+            bike.angle = landSlopeRad;
             $("tapTrickHint").classList.remove("show");
             $("trickBanner").classList.remove("show");
             crowdMood = "cheer";
@@ -1652,7 +1765,7 @@
                 const frac = i / 3;
                 winCannons.push({
                   xM: landStart + frac * p.rampM,
-                  yM: LAND_RAMP_H * (1 - frac)
+                  yM: landRampH * (1 - frac)
                 });
               }
               triggerSequentialPyro(winCannons, 0.1);
@@ -1682,8 +1795,8 @@
         bike.wheelSpin += bike.vx * dt * 2.2;
         if (bike.x < landEnd) {
           const t = Math.max(0, Math.min(1, (bike.x - landStart) / p.rampM));
-          bike.y = LAND_RAMP_H * (1 - t);
-          bike.angle = Math.atan2(LAND_RAMP_H, p.rampM);
+          bike.y = landRampH * (1 - t);
+          bike.angle = landSlopeRad;
         } else {
           bike.y = 0;
           bike.angle = 0;
@@ -1728,15 +1841,18 @@
 
       const objPts = p.lineup.reduce((s, id) => s + OBJECTS[id].pts, 0);
       const tightRampBonus = Math.round((22 - p.rampM) * 20);
-      const totalPts = Math.round(accBonus + objPts + distM * 10 + tightRampBonus + bike.trickBonus);
+      const totalPts = Math.round(accBonus + objPts + distM * 10 + tightRampBonus + bike.trickBonus + bike.smoothAngleBonus);
 
       p.score += totalPts;
       if (distM > p.bestDist) p.bestDist = distM;
       if (p.lineup.length > p.maxObjs) p.maxObjs = p.lineup.length;
 
       $("winTitle").textContent = `${p.name.toUpperCase()} — ${rating}`;
-      $("winSub").textContent = bike.trickCount > 0
-        ? `Cleared ${p.lineup.length} obstacle${p.lineup.length === 1 ? "" : "s"} + ${bike.trickCount} FMX trick${bike.trickCount === 1 ? "" : "s"} (+${bike.trickBonus} bonus)!`
+      const extras = [];
+      if (bike.trickCount > 0) extras.push(`${bike.trickCount} FMX trick${bike.trickCount === 1 ? "" : "s"} (+${bike.trickBonus})`);
+      if (bike.smoothAngleBonus > 0) extras.push(`Smooth Angle Match (+${bike.smoothAngleBonus})`);
+      $("winSub").textContent = extras.length > 0
+        ? `Cleared ${p.lineup.length} obj • ${extras.join(" • ")}!`
         : `Cleared ${p.lineup.length} obstacle${p.lineup.length === 1 ? "" : "s"} cleanly!`;
       $("stDist").textContent = `${distM.toFixed(1)}m`;
       $("stAlt").textContent = `${bike.peakHeightM.toFixed(1)}m`;
@@ -2087,20 +2203,28 @@
         drawTrussRampWorld(START_PLAT_END * pxM, platTopY, DOWN_RAMP_END * pxM, groundY, groundY, "#eab308");
       }
 
-      // Take-Off Up-Ramp (mirrored wooden shock ramp sloping UP left -> right!)
+      // Take-Off Up-Ramp (scales live with Take-Off Angle slider!)
+      const upRampH = getTakeoffHeight(p);
+      const landRampH = getLandingHeight(p);
       const upLipX = UP_RAMP_END * pxM;
-      const upLipY = groundY - UP_RAMP_H * pxM;
+      const upLipY = groundY - upRampH * pxM;
       const upRampW = (UP_RAMP_END - UP_RAMP_START + 1.5) * pxM;
-      const upRampH = (UP_RAMP_H + 1.4) * pxM;
-      if (!drawSpriteRect("ramp_landing", (UP_RAMP_START - 1.5) * pxM, groundY - upRampH + 2, upRampW, upRampH, true)) {
+      const upRampDrawH = (upRampH + 1.4) * pxM;
+      if (!drawSpriteRect("ramp_landing", (UP_RAMP_START - 1.5) * pxM, groundY - upRampDrawH + 2, upRampW, upRampDrawH, true)) {
         drawTrussRampWorld(UP_RAMP_START * pxM, groundY, upLipX, upLipY, groundY, "#ef4444");
       }
 
-      // Idle pilot nozzles along the take-off ramp so cannons are visible before firing
+      // Take-Off Angle badge
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 10px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`LAUNCH ${p.takeoffDeg}°`, ((UP_RAMP_START + UP_RAMP_END) / 2) * pxM, upLipY - 12);
+
+      // Idle pilot nozzles along the take-off ramp so cannons follow the live ramp angle
       for (let i = 0; i < 5; i++) {
         const frac = (i + 0.5) / 5;
         const cx = (UP_RAMP_START + frac * (UP_RAMP_END - UP_RAMP_START) + 0.6) * pxM;
-        const cy = groundY - (UP_RAMP_H * frac) * pxM;
+        const cy = groundY - (upRampH * frac) * pxM;
         ctx.fillStyle = "#475569";
         ctx.fillRect(cx - 4, cy - 3, 8, 5);
         if (!takeoffPyroFired && spriteReady("fx_pyro_1")) {
@@ -2120,11 +2244,11 @@
         else drawParkedBikeWorld(ox, groundY, pxM, idx);
       });
 
-      // Adjustable Landing Ramp (mirrored Checkered-Flag ramp sloping DOWN left -> right!)
+      // Adjustable Landing Ramp (scales live with Landing Ramp length & angle sliders!)
       const lw = (p.rampM + 1.5) * pxM;
-      const lh = (LAND_RAMP_H + 2.4) * pxM;
+      const lh = (landRampH + 2.4) * pxM;
       if (!drawSpriteRect("ramp_takeoff", (landStart - 0.5) * pxM, groundY - lh + 2, lw, lh, true)) {
-        drawTrussRampWorld(landStart * pxM, groundY - LAND_RAMP_H * pxM, landEnd * pxM, groundY, groundY, "#22c55e");
+        drawTrussRampWorld(landStart * pxM, groundY - landRampH * pxM, landEnd * pxM, groundY, groundY, "#22c55e");
       }
 
       // Sequential Firing 16-bit Pyrotechnic Flame Jets!
@@ -2148,11 +2272,11 @@
         }
       });
 
-      // Landing ramp meter label
+      // Landing ramp meter & angle label
       ctx.fillStyle = "#4ade80";
-      ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.font = "bold 10px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`LAND ${p.gapM}m–${p.gapM + p.rampM}m`, ((landStart + landEnd) / 2) * pxM, groundY - LAND_RAMP_H * pxM - 16);
+      ctx.fillText(`LAND ${p.gapM}m–${p.gapM + p.rampM}m • ${p.landingDeg}°`, ((landStart + landEnd) / 2) * pxM, groundY - landRampH * pxM - 16);
 
       // FMX Bike & Rider (plus 16-bit explosion on crash!)
       const isNitro = phase === "running" && !bike.airborne && !bike.landedOnRamp;
